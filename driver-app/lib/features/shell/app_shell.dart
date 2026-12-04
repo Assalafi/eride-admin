@@ -74,13 +74,17 @@ class AppShell extends StatelessWidget {
       // Reserve the navigation bar's measured height (including system insets).
       // Every tab can then scroll its last action fully above the bar.
       extendBody: false,
-      body: Column(children: [
-        if (controller.index != ShellController.homeIndex)
-          _MobileTopBar(
-            onProfile: () => controller.selectTab(ShellController.profileIndex),
-          ),
-        Expanded(child: body),
-      ]),
+      body: SafeArea(
+          top: false,
+          bottom: false,
+          child: Column(children: [
+            if (controller.index != ShellController.homeIndex)
+              _MobileTopBar(
+                onProfile: () =>
+                    controller.selectTab(ShellController.profileIndex),
+              ),
+            Expanded(child: body),
+          ])),
       bottomNavigationBar: BottomBar(
         selected: controller.index,
         labels: _labels,
