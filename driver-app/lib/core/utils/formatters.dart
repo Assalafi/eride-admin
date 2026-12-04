@@ -15,6 +15,38 @@ String prettyLabel(String value) => value
         word.isEmpty ? word : '${word[0].toUpperCase()}${word.substring(1)}')
     .join(' ');
 
+/// Uses plain wording for payment states returned by the server.
+String paymentStatusLabel(String value) {
+  return switch (value.toLowerCase().replaceAll('_', ' ').trim()) {
+    'successful' ||
+    'success' ||
+    'approved' ||
+    'completed' ||
+    'settled' ||
+    'paid' =>
+      'Paid',
+    'pending' || 'initial' || 'created' || 'initiated' => 'Waiting',
+    'processing' || 'in review' || 'under review' => 'Being checked',
+    'submitted' => 'Sent for review',
+    'rejected' || 'declined' => 'Not approved',
+    'failed' || 'fail' => 'Failed',
+    'closed' || 'close' || 'cancelled' || 'canceled' => 'Cancelled',
+    'due' => 'Due',
+    '' || 'unknown' || 'not updated' => 'Waiting for an update',
+    _ => 'Waiting for an update',
+  };
+}
+
+/// Short date for dates shown to drivers; keeps the raw value if it is unusual.
+String displayDate(dynamic value, {String fallback = 'Not provided'}) {
+  final raw = value?.toString().trim() ?? '';
+  if (raw.isEmpty) return fallback;
+  final parsed = DateTime.tryParse(raw);
+  return parsed == null
+      ? raw
+      : DateFormat('d MMM yyyy').format(parsed.toLocal());
+}
+
 /// Up to two uppercase initials for [value].
 String initialsOf(String value) {
   final parts = value

@@ -60,12 +60,12 @@ class LoginBrandPanel extends StatelessWidget {
                 const BenefitItem(
                   icon: Icons.event_available_rounded,
                   title: 'Never miss a due date',
-                  subtitle: 'Track daily remittances and pay in seconds.',
+                  subtitle: 'See your daily payments and pay in seconds.',
                 ),
                 const SizedBox(height: 16),
                 const BenefitItem(
                   icon: Icons.directions_car_outlined,
-                  title: 'Know your assignment',
+                  title: 'Know your vehicle',
                   subtitle: 'Vehicle details always within reach.',
                 ),
                 const SizedBox(height: 16),

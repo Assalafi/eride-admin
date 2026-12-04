@@ -67,7 +67,16 @@ class AuthState extends ChangeNotifier {
       notifyListeners();
       return user != null;
     } on ApiException catch (exception) {
-      error = exception.message;
+      final message = exception.message.toLowerCase();
+      if (message.contains('credential') ||
+          message.contains('password') ||
+          message.contains('email')) {
+        error = 'Your email or password is not correct. Please try again.';
+      } else if (message.contains('connect') || message.contains('timeout')) {
+        error = 'Please check your internet connection and try again.';
+      } else {
+        error = 'We could not sign you in. Please try again.';
+      }
     } catch (_) {
       error = 'Unable to sign in right now.';
     }
@@ -92,7 +101,7 @@ class AuthState extends ChangeNotifier {
       return isLoggedIn;
     } catch (_) {
       busy = false;
-      error = 'Biometric verification was not completed.';
+      error = 'Fingerprint or face unlock was not completed.';
       notifyListeners();
       return false;
     }

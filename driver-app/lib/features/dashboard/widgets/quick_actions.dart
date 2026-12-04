@@ -22,12 +22,17 @@ class QuickActions extends StatelessWidget {
   final List<QuickAction> actions;
 
   @override
-  Widget build(BuildContext context) => Row(children: [
-        for (var i = 0; i < actions.length; i++) ...[
-          if (i > 0) const SizedBox(width: 12),
-          Expanded(child: _QuickActionTile(action: actions[i])),
-        ],
-      ]);
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, constraints) {
+        final columns = constraints.maxWidth < 300 ? 2 : 4;
+        final spacing = constraints.maxWidth < 300 ? 10.0 : 8.0;
+        final width =
+            (constraints.maxWidth - (columns - 1) * spacing) / columns;
+        return Wrap(spacing: spacing, runSpacing: spacing, children: [
+          for (final action in actions)
+            SizedBox(width: width, child: _QuickActionTile(action: action)),
+        ]);
+      });
 }
 
 class _QuickActionTile extends StatelessWidget {
@@ -37,44 +42,46 @@ class _QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFFFCFEFD),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: action.onTap,
           borderRadius: BorderRadius.circular(20),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.stroke),
-              boxShadow: [
+              borderRadius: BorderRadius.circular(17),
+              border: Border.all(color: const Color(0xFFE9F0ED)),
+              boxShadow: const [
                 BoxShadow(
-                  color: AppColors.navy.withValues(alpha: .04),
-                  blurRadius: 18,
-                  offset: const Offset(0, 8),
+                  color: Color(0x0B182B32),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
                 ),
               ],
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(
-                width: 46,
-                height: 46,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.mint,
-                  borderRadius: BorderRadius.circular(15),
+                  color: const Color(0xFFDCF8E9),
+                  borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(action.icon, color: AppColors.navy, size: 22),
+                child:
+                    Icon(action.icon, color: const Color(0xFF087B47), size: 20),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 5),
               Text(
                 action.label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: AppColors.navy,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  color: AppColors.navyDark,
+                  fontSize: 9,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ]),

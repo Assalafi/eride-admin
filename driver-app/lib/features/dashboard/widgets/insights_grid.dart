@@ -83,7 +83,7 @@ class _InsightCell extends StatelessWidget {
                   maxLines: 2,
                   style: const TextStyle(
                     color: AppColors.muted,
-                    fontSize: 11,
+                    fontSize: 12,
                     height: 1.25,
                   ),
                 ),
@@ -97,7 +97,7 @@ class _InsightCell extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.navy,
                 fontSize: 18,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],

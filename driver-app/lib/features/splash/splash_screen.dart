@@ -76,7 +76,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 const SizedBox(height: 18),
                 const Text(
-                  'Loading your workspace…',
+                  'Getting your account ready…',
                   style: TextStyle(
                     color: AppColors.muted,
                     fontSize: 12.5,

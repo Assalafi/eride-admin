@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Sliding segmented control for the payments lists.
+/// Compact switcher for daily payments, OPay, and all payment records.
 class PaymentSegments extends StatelessWidget {
   const PaymentSegments({
     super.key,
@@ -19,31 +19,34 @@ class PaymentSegments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: const Color(0xFFEDEFF5),
+          color: const Color(0xFFEAF0ED),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(children: [
-          _SegmentButton(
-            label: 'Due ($pendingCount)',
-            selected: selected == 0,
-            onTap: () => onChanged(0),
+          Expanded(
+            child: _SegmentButton(
+              label: 'Daily payments',
+              count: pendingCount,
+              selected: selected == 0,
+              onTap: () => onChanged(0),
+            ),
           ),
-          _SegmentButton(
-            label: 'Paid',
-            selected: selected == 1,
-            onTap: () => onChanged(1),
+          Expanded(
+            child: _SegmentButton(
+              label: 'OPay',
+              count: opayCount,
+              selected: selected == 1,
+              onTap: () => onChanged(1),
+            ),
           ),
-          _SegmentButton(
-            label: 'OPay ($opayCount)',
-            selected: selected == 2,
-            onTap: () => onChanged(2),
-          ),
-          _SegmentButton(
-            label: 'All activity',
-            selected: selected == 3,
-            onTap: () => onChanged(3),
+          Expanded(
+            child: _SegmentButton(
+              label: 'All payments',
+              selected: selected == 2,
+              onTap: () => onChanged(2),
+            ),
           ),
         ]),
       );
@@ -54,44 +57,76 @@ class _SegmentButton extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.count,
   });
 
   final String label;
+  final int? count;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: Material(
-          color: selected ? Colors.white : Colors.transparent,
+  Widget build(BuildContext context) => Material(
+        color: selected ? Colors.white : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: AppColors.navy.withValues(alpha: .08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: selected ? AppColors.navy : AppColors.muted,
-                  fontSize: 10,
-                  fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: selected
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x0D12283F),
+                        blurRadius: 9,
+                        offset: Offset(0, 3),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color:
+                          selected ? const Color(0xFF005943) : AppColors.muted,
+                      fontSize: 11,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
                 ),
-              ),
+                if (count != null && count! > 0) ...[
+                  const SizedBox(width: 5),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: selected ? const Color(0xFFE2F6EC) : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '$count',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFF005943),
+                        fontSize: 10,
+                        height: 1,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

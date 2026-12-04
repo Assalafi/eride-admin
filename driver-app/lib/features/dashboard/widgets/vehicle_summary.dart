@@ -35,7 +35,7 @@ class VehicleSummary extends StatelessWidget {
               style: const TextStyle(
                 color: AppColors.navy,
                 fontSize: 16,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 5),
@@ -50,7 +50,7 @@ class VehicleSummary extends StatelessWidget {
                 'Assigned ${vehicle['assigned_at']}',
                 style: const TextStyle(
                   color: AppColors.muted,
-                  fontSize: 11,
+                  fontSize: 12,
                 ),
               ),
           ],

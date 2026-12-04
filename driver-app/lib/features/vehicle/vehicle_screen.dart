@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/utils/parsers.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/card_surface.dart';
@@ -49,7 +50,7 @@ class _VehicleScreenState extends State<VehicleScreen> {
         }
         if (snapshot.hasError) {
           return ErrorCard(
-            message: snapshot.error.toString(),
+            message: 'Please try again in a moment.',
             onRetry: _refresh,
           );
         }
@@ -57,11 +58,66 @@ class _VehicleScreenState extends State<VehicleScreen> {
         final assignment = snapshot.data ?? {};
         final vehicle = asMap(assignment['vehicle']);
         if (assignment.isEmpty || vehicle.isEmpty) {
-          return const EmptyState(
-            icon: Icons.directions_car_outlined,
-            title: 'No current assignment',
-            message:
-                'Your assigned vehicle will appear here when it is available.',
+          return CardSurface(
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 22),
+            child: Column(children: [
+              Container(
+                width: 78,
+                height: 78,
+                decoration: BoxDecoration(
+                  gradient: AppColors.brandGradient,
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x22007855),
+                      blurRadius: 20,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.directions_car_filled_rounded,
+                  color: Colors.white,
+                  size: 39,
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'No vehicle assigned yet',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.navyDark,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 7),
+              const Text(
+                'When eRide gives you a vehicle, its details will appear here.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 13,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.refresh_rounded, color: AppColors.teal, size: 16),
+                  SizedBox(width: 6),
+                  Text(
+                    'Pull down to check again',
+                    style: TextStyle(
+                      color: AppColors.teal,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ]),
           );
         }
 
@@ -76,7 +132,9 @@ class _VehicleScreenState extends State<VehicleScreen> {
           const SizedBox(height: 18),
           LayoutBuilder(
             builder: (context, constraints) {
-              final width = (constraints.maxWidth - 12) / 2;
+              final width = constraints.maxWidth < 480
+                  ? constraints.maxWidth
+                  : (constraints.maxWidth - 12) / 2;
               return Wrap(
                 spacing: 12,
                 runSpacing: 12,
@@ -85,8 +143,8 @@ class _VehicleScreenState extends State<VehicleScreen> {
                     width: width,
                     child: VehicleDetail(
                       icon: Icons.calendar_today_outlined,
-                      label: 'Model year',
-                      value: vehicle['year']?.toString() ?? 'Not available',
+                      label: 'Year',
+                      value: vehicle['year']?.toString() ?? 'Not provided',
                     ),
                   ),
                   SizedBox(
@@ -94,24 +152,24 @@ class _VehicleScreenState extends State<VehicleScreen> {
                     child: VehicleDetail(
                       icon: Icons.palette_outlined,
                       label: 'Colour',
-                      value: vehicle['color']?.toString() ?? 'Not available',
+                      value: vehicle['color']?.toString() ?? 'Not provided',
                     ),
                   ),
                   SizedBox(
                     width: width,
                     child: VehicleDetail(
                       icon: Icons.pin_outlined,
-                      label: 'VIN',
-                      value: vehicle['vin']?.toString() ?? 'Not available',
+                      label: 'Vehicle number',
+                      value: vehicle['vin']?.toString() ?? 'Not provided',
                     ),
                   ),
                   SizedBox(
                     width: width,
                     child: VehicleDetail(
                       icon: Icons.person_outline_rounded,
-                      label: 'Assigned by',
-                      value: assignment['assigned_by']?.toString() ??
-                          'eRide admin',
+                      label: 'Provided by',
+                      value:
+                          assignment['assigned_by']?.toString() ?? 'eRide team',
                     ),
                   ),
                 ],
@@ -136,15 +194,15 @@ class _VehicleScreenState extends State<VehicleScreen> {
                 ),
               ),
               title: const Text(
-                'Assignment history',
+                'Previous vehicles',
                 style: TextStyle(
                   color: AppColors.navy,
                   fontWeight: FontWeight.w800,
                 ),
               ),
               subtitle: const Text(
-                'View previous vehicle assignments',
-                style: TextStyle(color: AppColors.muted, fontSize: 11),
+                'See vehicles you had before',
+                style: TextStyle(color: AppColors.muted, fontSize: 12),
               ),
               trailing: const Icon(
                 Icons.chevron_right_rounded,
@@ -159,7 +217,7 @@ class _VehicleScreenState extends State<VehicleScreen> {
 
     return AppPage(
       title: 'Vehicle',
-      subtitle: 'Your current assignment at a glance.',
+      subtitle: 'Your assigned vehicle and its details.',
       actions: [
         HeaderAction(
           icon: Icons.refresh_rounded,
@@ -187,8 +245,8 @@ class _VehicleScreenState extends State<VehicleScreen> {
             child: list.isEmpty
                 ? const EmptyState(
                     icon: Icons.history,
-                    title: 'No history',
-                    message: 'No previous assignments were found.',
+                    title: 'No previous vehicles',
+                    message: 'Vehicles you had before will appear here.',
                   )
                 : ListView.separated(
                     itemCount: list.length,
@@ -217,7 +275,7 @@ class _VehicleScreenState extends State<VehicleScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          assignment['assigned_at']?.toString() ?? '',
+                          displayDate(assignment['assigned_at']),
                           style: const TextStyle(color: AppColors.muted),
                         ),
                         trailing: Text(
@@ -236,7 +294,10 @@ class _VehicleScreenState extends State<VehicleScreen> {
     } on ApiException catch (exception) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(exception.message)),
+          const SnackBar(
+            content: Text(
+                'Could not load your previous vehicles. Please try again.'),
+          ),
         );
       }
     }

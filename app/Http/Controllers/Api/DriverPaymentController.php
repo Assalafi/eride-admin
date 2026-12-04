@@ -277,21 +277,49 @@ class DriverPaymentController extends Controller
 
     public function history(Request $request)
     {
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', 'string', 'max:30'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
         $driver = Driver::where('user_id', $request->user()->id)->first();
         if (!$driver) {
             return response()->json(['success' => false, 'message' => 'Driver profile not found'], 404);
         }
 
-        $limit = min(max((int) $request->query('limit', 100), 1), 100);
-        $payments = PaymentGatewayTransaction::where('gateway', 'opay')
+        $limit = min(max((int) ($filters['limit'] ?? 100), 1), 100);
+        $query = PaymentGatewayTransaction::where('gateway', 'opay')
             ->where('driver_id', $driver->id)
-            ->latest()
-            ->limit($limit)
-            ->get()
-            ->map(fn (PaymentGatewayTransaction $gateway) => $this->serializeGateway($gateway))
-            ->values();
+            ->when(!empty($filters['reference']), fn ($q) => $q->where('reference', 'like', '%' . $filters['reference'] . '%'))
+            ->when(!empty($filters['from']), fn ($q) => $q->whereDate('created_at', '>=', $filters['from']))
+            ->when(!empty($filters['to']), fn ($q) => $q->whereDate('created_at', '<=', $filters['to']));
 
-        return response()->json(['success' => true, 'data' => $payments]);
+        match ($filters['status'] ?? 'all') {
+            'pending' => $query->whereIn('status', ['INITIAL', 'PENDING']),
+            'successful' => $query->where('status', 'SUCCESS'),
+            'failed' => $query->whereIn('status', ['FAIL', 'FAILED']),
+            'closed' => $query->whereIn('status', ['CLOSE', 'CANCELLED', 'CANCELED']),
+            default => null,
+        };
+
+        $payments = $query->latest()->paginate($limit)->through(
+            fn (PaymentGatewayTransaction $gateway) => $this->serializeGateway($gateway),
+        );
+
+        return response()->json([
+            'success' => true,
+            'data' => $payments->items(),
+            'pagination' => [
+                'current_page' => $payments->currentPage(),
+                'last_page' => $payments->lastPage(),
+                'per_page' => $payments->perPage(),
+                'total' => $payments->total(),
+            ],
+        ]);
     }
 
     public function verify(Request $request, string $reference)

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Non-web fallback for the embedded OPay checkout.
+/// Message shown when in-app OPay checkout is unavailable on a platform.
 class OpayWebView extends StatelessWidget {
   const OpayWebView({super.key, required this.url});
 
@@ -8,6 +8,6 @@ class OpayWebView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Center(
-        child: Text('Embedded checkout is only available on web.'),
+        child: Text('Open eRide on Android or the web to make this payment.'),
       );
 }

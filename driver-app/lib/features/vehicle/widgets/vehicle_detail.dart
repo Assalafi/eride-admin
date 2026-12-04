@@ -38,18 +38,18 @@ class VehicleDetail extends StatelessWidget {
                   label,
                   style: const TextStyle(
                     color: AppColors.muted,
-                    fontSize: 9,
+                    fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   value,
-                  maxLines: 1,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.navy,
                     fontSize: 12,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],

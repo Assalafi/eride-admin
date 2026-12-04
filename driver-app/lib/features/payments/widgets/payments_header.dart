@@ -1,138 +1,207 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../shared/widgets/app_glow.dart';
 
-/// Gradient header summarising outstanding remittance and status counts.
+/// Summary of the amount still waiting and the driver's all-time paid total.
 class PaymentsHeader extends StatelessWidget {
   const PaymentsHeader({
     super.key,
     required this.outstanding,
     required this.pendingCount,
     required this.paidCount,
+    required this.totalPaid,
   });
 
   final double outstanding;
   final int pendingCount;
   final int paidCount;
+  final double totalPaid;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 13),
         decoration: BoxDecoration(
-          gradient: AppColors.brandGradient,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF078C62), Color(0xFF00634A)],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: const [
             BoxShadow(
-              color: AppColors.navy.withValues(alpha: .22),
-              blurRadius: 28,
-              offset: const Offset(0, 14),
+              color: Color(0x1B006B4D),
+              blurRadius: 18,
+              offset: Offset(0, 8),
             ),
           ],
         ),
         child: Stack(children: [
           Positioned(
-            right: -30,
-            top: -50,
-            child: AppGlow(
-              size: 170,
-              color: AppColors.teal.withValues(alpha: .20),
+            right: -54,
+            top: -72,
+            child: Container(
+              width: 170,
+              height: 170,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: .055),
+              ),
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                const Icon(
-                  Icons.receipt_long_rounded,
-                  color: AppColors.teal,
-                  size: 22,
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'PAYMENTS WAITING',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .78),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: .55,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        money(outstanding),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          height: 1.05,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.65,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      pendingCount == 0
+                          ? 'You are all caught up'
+                          : '$pendingCount payment${pendingCount == 1 ? '' : 's'} waiting',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .76),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  'Outstanding remittance',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: .72),
-                    fontSize: 12,
-                  ),
+              ),
+              const SizedBox(width: 12),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: .13),
+                  borderRadius: BorderRadius.circular(16),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: .15)),
                 ),
-              ]),
-              const SizedBox(height: 16),
-              Text(
-                money(outstanding),
-                style: const TextStyle(
+                child: const Icon(
+                  Icons.account_balance_wallet_outlined,
                   color: Colors.white,
-                  fontSize: 32,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -.9,
-                  height: 1.1,
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                pendingCount == 0
-                    ? 'You have no pending remittance'
-                    : 'Across $pendingCount pending remittance${pendingCount == 1 ? '' : 's'}',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: .62),
-                  fontSize: 11,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(children: [
-                _HeaderStat(
-                  label: 'Pending',
+            ]),
+            const SizedBox(height: 12),
+            Container(height: 1, color: Colors.white.withValues(alpha: .17)),
+            const SizedBox(height: 9),
+            Row(children: [
+              Expanded(
+                child: _SummaryCount(
+                  icon: Icons.schedule_rounded,
+                  label: 'Waiting',
                   value: '$pendingCount',
-                  tone: AppColors.warning,
+                  color: const Color(0xFFFFC857),
                 ),
-                const SizedBox(width: 10),
-                _HeaderStat(
-                  label: 'Paid',
+              ),
+              Container(
+                width: 1,
+                height: 30,
+                color: Colors.white.withValues(alpha: .18),
+              ),
+              Expanded(
+                child: _SummaryCount(
+                  icon: Icons.check_circle_outline_rounded,
+                  label: 'Total paid',
+                  value: money(totalPaid),
+                  color: const Color(0xFF75E4A5),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 30,
+                color: Colors.white.withValues(alpha: .18),
+              ),
+              Expanded(
+                child: _SummaryCount(
+                  icon: Icons.receipt_long_outlined,
+                  label: 'Payments made',
                   value: '$paidCount',
-                  tone: AppColors.success,
+                  color: const Color(0xFFBDEDD1),
                 ),
-              ]),
-            ],
-          ),
+              ),
+            ]),
+          ]),
         ]),
       );
 }
 
-class _HeaderStat extends StatelessWidget {
-  const _HeaderStat({
+class _SummaryCount extends StatelessWidget {
+  const _SummaryCount({
+    required this.icon,
     required this.label,
     required this.value,
-    required this.tone,
+    required this.color,
   });
 
+  final IconData icon;
   final String label;
   final String value;
-  final Color tone;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: .1),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: Colors.white.withValues(alpha: .12)),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(color: tone, shape: BoxShape.circle),
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 7),
-          Text(
-            '$label  $value',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
-        ]),
+        ],
       );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_glow.dart';
 
 /// Gradient vehicle hero with plate badge.
@@ -16,10 +17,10 @@ class VehicleHero extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: AppColors.brandGradient,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.navy.withValues(alpha: .20),
+            color: AppColors.navy.withValues(alpha: .08),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),
@@ -35,41 +36,44 @@ class VehicleHero extends StatelessWidget {
           ),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(
-              width: 54,
-              height: 54,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: .13),
-                borderRadius: BorderRadius.circular(17),
-              ),
-              child: const Icon(
-                Icons.directions_car_filled_rounded,
-                color: AppColors.teal,
-                size: 29,
-              ),
-            ),
-            const Spacer(),
-            _PlateBadge(
-              value: vehicle['plate_number']?.toString() ??
-                  vehicle['plate']?.toString() ??
-                  'N/A',
-            ),
-          ]),
+          Wrap(
+              spacing: 16,
+              runSpacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .13),
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: const Icon(
+                    Icons.directions_car_filled_rounded,
+                    color: Colors.white,
+                    size: 29,
+                  ),
+                ),
+                _PlateBadge(
+                  value: vehicle['plate_number']?.toString() ??
+                      vehicle['plate']?.toString() ??
+                      'Plate number not provided',
+                ),
+              ]),
           const SizedBox(height: 26),
           Text(
-            name.isEmpty ? 'Assigned vehicle' : name,
+            name.isEmpty ? 'Your vehicle' : name,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 25,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             vehicle['assigned_at'] == null
-                ? 'Your current eRide assignment'
-                : 'Assigned ${vehicle['assigned_at']}',
+                ? 'Provided by eRide'
+                : 'With you since ${displayDate(vehicle['assigned_at'])}',
             style: const TextStyle(color: Colors.white70, fontSize: 13),
           ),
         ]),
@@ -94,7 +98,7 @@ class _PlateBadge extends StatelessWidget {
           value,
           style: const TextStyle(
             color: AppColors.navy,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w800,
             letterSpacing: .7,
           ),
         ),

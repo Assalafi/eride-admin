@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/app_glow.dart';
 
-/// Gradient profile header with avatar and branch tag.
+/// Green profile header with avatar and branch name.
 class ProfileHero extends StatelessWidget {
   const ProfileHero({
     super.key,
@@ -25,10 +25,10 @@ class ProfileHero extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         gradient: AppColors.brandGradient,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: AppColors.navy.withValues(alpha: .20),
+            color: AppColors.navy.withValues(alpha: .08),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),
@@ -62,7 +62,7 @@ class ProfileHero extends StatelessWidget {
                       style: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 21,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     )
                   : null,
@@ -75,18 +75,18 @@ class ProfileHero extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   profile['email']?.toString() ?? '',
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white70,
@@ -104,16 +104,15 @@ class ProfileHero extends StatelessWidget {
                   child: Text(
                     profile['branch']?.toString() ?? 'eRide Driver',
                     style: const TextStyle(
-                      color: AppColors.teal,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.verified_rounded, color: AppColors.teal),
         ]),
       ]),
     );

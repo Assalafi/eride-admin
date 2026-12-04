@@ -5,7 +5,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/parsers.dart';
 import '../../../shared/widgets/card_surface.dart';
 
-/// Progress card for an active hire-purchase contract.
+/// Progress card for a driver's vehicle payment plan.
 class HirePurchaseCard extends StatelessWidget {
   const HirePurchaseCard({super.key, required this.data});
 
@@ -21,18 +21,20 @@ class HirePurchaseCard extends StatelessWidget {
         0;
 
     return CardSurface(
+      padding: const EdgeInsets.all(7),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 35,
+              height: 35,
               decoration: BoxDecoration(
-                color: AppColors.mint,
-                borderRadius: BorderRadius.circular(14),
+                color: const Color(0xFFDDF8E9),
+                borderRadius: BorderRadius.circular(13),
               ),
-              child: const Icon(Icons.route_rounded, color: AppColors.navy),
+              child: const Icon(Icons.directions_car_filled_rounded,
+                  color: Color(0xFF087B47), size: 21),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -40,52 +42,52 @@ class HirePurchaseCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Hire-purchase journey',
+                    'Vehicle payment plan',
                     style: TextStyle(
                       color: AppColors.navy,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      height: 1.1,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
-                    'Track your ownership progress',
-                    style: TextStyle(color: AppColors.muted, fontSize: 11),
+                    'See what you have paid and what is left',
+                    style: TextStyle(
+                        color: AppColors.muted, fontSize: 10, height: 1.1),
                   ),
                 ],
               ),
             ),
-            Text(
-              '${(progress * 100).toStringAsFixed(0)}%',
-              style: const TextStyle(
-                color: AppColors.teal,
-                fontSize: 21,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.navy, size: 23),
           ]),
-          const SizedBox(height: 20),
+          const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 10,
+              minHeight: 7,
               backgroundColor: const Color(0xFFE9EBF3),
-              color: AppColors.teal,
+              color: const Color(0xFF0BAA4B),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 6),
           LayoutBuilder(
             builder: (context, constraints) {
-              final width = (constraints.maxWidth - 18) / 3;
+              final width = (constraints.maxWidth - 12) / 3;
               return Wrap(
-                spacing: 9,
-                runSpacing: 9,
+                spacing: 6,
+                runSpacing: 6,
                 children: [
                   SizedBox(
                     width: width,
                     child: _MiniValue(
                       label: 'Remaining',
                       value: money(asDouble(data['total_balance'])),
+                      icon: Icons.savings_rounded,
+                      color: const Color(0xFF10A94D),
+                      background: const Color(0xFFEAFBF1),
                     ),
                   ),
                   SizedBox(
@@ -93,11 +95,20 @@ class HirePurchaseCard extends StatelessWidget {
                     child: _MiniValue(
                       label: 'Paid so far',
                       value: money(asDouble(data['total_paid'])),
+                      icon: Icons.account_balance_wallet_outlined,
+                      color: const Color(0xFF13B6B3),
+                      background: const Color(0xFFEAF9FC),
                     ),
                   ),
                   SizedBox(
                     width: width,
-                    child: _MiniValue(label: 'Est. days left', value: '$days'),
+                    child: _MiniValue(
+                      label: 'Estimated days left',
+                      value: '$days',
+                      icon: Icons.calendar_month_outlined,
+                      color: const Color(0xFFE99300),
+                      background: const Color(0xFFFFF7E9),
+                    ),
                   ),
                 ],
               );
@@ -110,37 +121,57 @@ class HirePurchaseCard extends StatelessWidget {
 }
 
 class _MiniValue extends StatelessWidget {
-  const _MiniValue({required this.label, required this.value});
+  const _MiniValue({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+    required this.background,
+  });
 
   final String label;
   final String value;
+  final IconData icon;
+  final Color color;
+  final Color background;
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(13),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
         decoration: BoxDecoration(
-          color: AppColors.pageBackground,
-          borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: AppColors.stroke),
+          color: background,
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.muted, fontSize: 9),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.navy,
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
+            Icon(icon, color: color, size: 17),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: AppColors.muted, fontSize: 8, height: 1.05),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.navyDark,
+                      fontSize: 10,
+                      height: 1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

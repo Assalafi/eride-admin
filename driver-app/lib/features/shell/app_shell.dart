@@ -42,7 +42,15 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.watch<ShellController>();
     final wide = MediaQuery.sizeOf(context).width >= 980;
-    final body = IndexedStack(index: controller.index, children: _pages);
+    final body = IndexedStack(
+      index: controller.index,
+      children: [
+        for (var index = 0; index < _pages.length; index++)
+          controller.hasVisitedTab(index)
+              ? _pages[index]
+              : const SizedBox.shrink(),
+      ],
+    );
 
     if (wide) {
       return Scaffold(
@@ -62,10 +70,12 @@ class AppShell extends StatelessWidget {
     }
 
     return Scaffold(
+      extendBody: true,
       body: Column(children: [
-        _MobileTopBar(
-          onProfile: () => controller.selectTab(ShellController.profileIndex),
-        ),
+        if (controller.index != ShellController.homeIndex)
+          _MobileTopBar(
+            onProfile: () => controller.selectTab(ShellController.profileIndex),
+          ),
         Expanded(child: body),
       ]),
       bottomNavigationBar: BottomBar(
@@ -119,7 +129,7 @@ class _MobileTopBar extends StatelessWidget {
                 Text(
                   'DRIVER',
                   style: TextStyle(
-                    color: AppColors.teal,
+                    color: Color(0xFF078C62),
                     fontSize: 7.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 2.4,
@@ -128,35 +138,41 @@ class _MobileTopBar extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            InkWell(
-              onTap: onProfile,
-              borderRadius: BorderRadius.circular(40),
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  gradient: AppColors.brandGradient,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.navy.withValues(alpha: .22),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+            Tooltip(
+                message: 'Open profile',
+                child: InkWell(
+                  onTap: onProfile,
+                  borderRadius: BorderRadius.circular(40),
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF078C62), Color(0xFF005943)],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF005943).withValues(alpha: .2),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    initialsOf(auth.displayName),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 13,
+                    child: Center(
+                      child: Text(
+                        initialsOf(auth.displayName),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ),
+                )),
           ]),
         ),
       ),

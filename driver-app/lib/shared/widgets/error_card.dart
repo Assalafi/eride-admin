@@ -11,37 +11,49 @@ class ErrorCard extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => CardSurface(
-        child: Column(children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF3DD),
-              borderRadius: BorderRadius.circular(19),
-            ),
-            child: const Icon(
-              Icons.cloud_off_rounded,
-              color: AppColors.warning,
-              size: 27,
-            ),
+  Widget build(BuildContext context) {
+    final lower = message.toLowerCase();
+    final safeMessage = lower.contains('unable to connect')
+        ? 'Please check your internet connection and try again.'
+        : lower.contains('timeout') || lower.contains('too long')
+            ? 'The connection is taking longer than usual. Please try again.'
+            : RegExp(r'exception|sqlstate|server error|stack trace|status code|response body')
+                    .hasMatch(lower)
+                ? 'Please check your internet connection and try again.'
+                : message;
+
+    return CardSurface(
+      child: Column(children: [
+        Container(
+          width: 58,
+          height: 58,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3DD),
+            borderRadius: BorderRadius.circular(19),
           ),
-          const SizedBox(height: 15),
-          const Text(
-            'We could not load this page',
-            style: TextStyle(
-              color: AppColors.navy,
-              fontWeight: FontWeight.w900,
-            ),
+          child: const Icon(
+            Icons.cloud_off_rounded,
+            color: AppColors.warning,
+            size: 27,
           ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
+        const SizedBox(height: 15),
+        const Text(
+          'We could not load this page',
+          style: TextStyle(
+            color: AppColors.navy,
+            fontWeight: FontWeight.w800,
           ),
-          const SizedBox(height: 16),
-          OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
-        ]),
-      );
+        ),
+        const SizedBox(height: 6),
+        Text(
+          safeMessage,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton(onPressed: onRetry, child: const Text('Try again')),
+      ]),
+    );
+  }
 }

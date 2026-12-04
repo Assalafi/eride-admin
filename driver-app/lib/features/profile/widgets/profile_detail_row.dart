@@ -37,7 +37,7 @@ class ProfileDetailRow extends StatelessWidget {
                   label,
                   style: const TextStyle(
                     color: AppColors.muted,
-                    fontSize: 9,
+                    fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -47,7 +47,7 @@ class ProfileDetailRow extends StatelessWidget {
                       : value!,
                   style: const TextStyle(
                     color: AppColors.navy,
-                    fontSize: 12,
+                    fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

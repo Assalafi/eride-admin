@@ -55,21 +55,22 @@ class AppPageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, constraints) {
-          final wide = MediaQuery.sizeOf(context).width >= 980;
+          final wide = constraints.maxWidth >= 760;
           final scroll = SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(
               wide ? 44 : 20,
               wide ? 38 : 24,
               wide ? 44 : 20,
               40,
             ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 1180,
-                minWidth: constraints.maxWidth > 1210 ? 900 : 0,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: SizedBox(width: double.infinity, child: child),
               ),
-              child: child,
             ),
           );
           if (onRefresh == null) return scroll;

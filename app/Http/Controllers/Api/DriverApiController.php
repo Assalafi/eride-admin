@@ -108,6 +108,12 @@ class DriverApiController extends Controller
                 'pending_count' => (clone $remittanceQuery)
                     ->where('status', Transaction::STATUS_PENDING)
                     ->count(),
+                'rejected_count' => (clone $remittanceQuery)
+                    ->whereIn('status', [
+                        Transaction::STATUS_REJECTED,
+                        Transaction::STATUS_FAILED,
+                    ])
+                    ->count(),
                 'total_paid' => (float) (clone $remittanceQuery)
                     ->whereIn('status', $successfulStatuses)
                     ->sum('amount'),
@@ -783,6 +789,15 @@ class DriverApiController extends Controller
      */
     public function transactions(Request $request)
     {
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', 'string', 'max:30'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
         $user = $request->user();
         $driver = Driver::where('user_id', $user->id)->first();
 
@@ -793,13 +808,21 @@ class DriverApiController extends Controller
             ], 404);
         }
 
-        $transactions = Transaction::where('driver_id', $driver->id)
-            ->latest()
-            ->paginate(20);
+        $query = Transaction::where('driver_id', $driver->id)
+            ->when(!empty($filters['reference']), fn ($q) => $q->where('reference', 'like', '%' . $filters['reference'] . '%'))
+            ->when(!empty($filters['from']), fn ($q) => $q->whereDate('created_at', '>=', $filters['from']))
+            ->when(!empty($filters['to']), fn ($q) => $q->whereDate('created_at', '<=', $filters['to']));
 
-        return response()->json([
-            'success' => true,
-            'data' => $transactions->map(function($txn) {
+        match ($filters['status'] ?? 'all') {
+            'pending' => $query->whereIn('status', [Transaction::STATUS_PENDING, 'submitted']),
+            'successful' => $query->whereIn('status', [Transaction::STATUS_SUCCESSFUL, 'completed', 'paid', 'approved']),
+            'rejected' => $query->where('status', Transaction::STATUS_REJECTED),
+            'submitted' => $query->whereNotNull('payment_proof')->whereNotIn('status', [Transaction::STATUS_SUCCESSFUL, Transaction::STATUS_REJECTED]),
+            default => null,
+        };
+
+        $transactions = $query->latest()->paginate((int) ($filters['per_page'] ?? 20))
+            ->through(function ($txn) {
                 return [
                     'id' => $txn->id,
                     'type' => $txn->type,
@@ -809,7 +832,11 @@ class DriverApiController extends Controller
                     'status' => $txn->status,
                     'created_at' => $txn->created_at->format('Y-m-d H:i:s'),
                 ];
-            }),
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $transactions,
             'pagination' => [
                 'current_page' => $transactions->currentPage(),
                 'last_page' => $transactions->lastPage(),
@@ -890,6 +917,15 @@ class DriverApiController extends Controller
      */
     public function getAllRemittances(Request $request)
     {
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'status' => ['nullable', 'string', 'max:30'],
+            'reference' => ['nullable', 'string', 'max:100'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
         try {
             $user = $request->user();
             $driver = Driver::where('user_id', $user->id)->first();
@@ -901,13 +937,27 @@ class DriverApiController extends Controller
                 ], 404);
             }
 
-            // Get all remittances for this driver with all statuses
-            $allRemittances = Transaction::with('hirePurchaseContract:id,total_balance,status')
+            $query = Transaction::with('hirePurchaseContract:id,total_balance,status')
                 ->where('driver_id', $driver->id)
                 ->where('type', Transaction::TYPE_DAILY_REMITTANCE)
-                ->latest()
-                ->get()
-                ->map(function($txn) {
+                ->when(!empty($filters['reference']), fn ($q) => $q->where('reference', 'like', '%' . $filters['reference'] . '%'))
+                ->when(!empty($filters['from']), fn ($q) => $q->whereDate('created_at', '>=', $filters['from']))
+                ->when(!empty($filters['to']), fn ($q) => $q->whereDate('created_at', '<=', $filters['to']));
+
+            match ($filters['status'] ?? 'all') {
+                'due' => $query->where('status', Transaction::STATUS_PENDING)->whereNull('payment_proof'),
+                'awaiting' => $query->where(function ($q) {
+                    $q->where('status', 'submitted')
+                        ->orWhere(function ($q) {
+                            $q->where('status', Transaction::STATUS_PENDING)->whereNotNull('payment_proof');
+                        });
+                }),
+                'paid' => $query->whereIn('status', [Transaction::STATUS_SUCCESSFUL, 'completed', 'paid', 'approved']),
+                'rejected' => $query->where('status', Transaction::STATUS_REJECTED),
+                default => null,
+            };
+
+            $serialize = function ($txn) {
                     // Gateway payments do not upload a proof image, so status must
                     // take precedence over proof presence for legacy clients.
                     $status = 'pending';
@@ -931,17 +981,37 @@ class DriverApiController extends Controller
                         'created_at' => $txn->created_at->format('Y-m-d H:i:s'),
                         'created_date' => $txn->created_at->format('M d, Y'),
                     ];
-                });
+                };
+
+            // Older clients that omit pagination still receive their full list.
+            // The new app requests pages explicitly to keep history lightweight.
+            $paginated = $request->hasAny(['page', 'per_page', 'status', 'reference', 'from', 'to']);
+            $allRemittances = $paginated
+                ? $query->latest()->paginate((int) ($filters['per_page'] ?? 20))
+                : $query->latest()->get();
+            $mappedRemittances = $paginated
+                ? $allRemittances->getCollection()->map($serialize)->values()
+                : $allRemittances->map($serialize)->values();
 
             Log::info('API: All remittances retrieved', [
                 'driver_id' => $driver->id,
-                'count' => $allRemittances->count(),
+                'count' => $mappedRemittances->count(),
             ]);
 
-            return response()->json([
+            $response = [
                 'success' => true,
-                'data' => $allRemittances,
-            ]);
+                'data' => $mappedRemittances,
+            ];
+            if ($paginated) {
+                $response['pagination'] = [
+                    'current_page' => $allRemittances->currentPage(),
+                    'last_page' => $allRemittances->lastPage(),
+                    'per_page' => $allRemittances->perPage(),
+                    'total' => $allRemittances->total(),
+                ];
+            }
+
+            return response()->json($response);
         } catch (\Exception $e) {
             Log::error('API: Error fetching all remittances', [
                 'user_id' => $request->user()->id ?? null,

@@ -7,7 +7,7 @@ import '../../../shared/widgets/card_surface.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/status_icon.dart';
 
-/// List of remittances, with an optional pay action per row.
+/// Daily payment cards with a clear minimum amount and payment action.
 class RemittanceList extends StatelessWidget {
   const RemittanceList({
     super.key,
@@ -26,6 +26,7 @@ class RemittanceList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) {
       return CardSurface(
+        padding: const EdgeInsets.all(16),
         child: EmptyState(
           icon: Icons.task_alt_rounded,
           title: emptyTitle,
@@ -36,7 +37,7 @@ class RemittanceList extends StatelessWidget {
     return Column(children: [
       for (final raw in items) ...[
         _RemittancePaymentCard(item: asMap(raw), onPay: onPay),
-        const SizedBox(height: 11),
+        const SizedBox(height: 9),
       ],
     ]);
   }
@@ -53,49 +54,144 @@ class _RemittancePaymentCard extends StatelessWidget {
     final status = (item['status'] ?? 'pending').toString();
     final canPay =
         onPay != null && ['pending', 'due'].contains(status.toLowerCase());
+    final amount = asDouble(
+        canPay ? (item['minimum_amount'] ?? item['amount']) : item['amount']);
 
     return CardSurface(
-      padding: const EdgeInsets.all(16),
-      child: Row(children: [
-        StatusIcon(status: status),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          StatusIcon(status: status, size: 34),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item['created_date']?.toString() ?? 'Daily payment',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.navyDark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _StatusPill(
+                  label: canPay ? 'Due' : paymentStatusLabel(status),
+                  status: status,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                item['created_date']?.toString() ?? 'Daily remittance',
+                canPay ? 'Minimum payment' : 'Amount paid',
                 style: const TextStyle(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.w900,
+                  color: AppColors.muted,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
               Text(
-                canPay ? 'Minimum generated amount' : prettyLabel(status),
-                style: const TextStyle(color: AppColors.muted, fontSize: 10),
+                money(amount),
+                style: const TextStyle(
+                  color: AppColors.navyDark,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.2,
+                ),
               ),
             ],
           ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              money(asDouble(item['amount'])),
-              style: const TextStyle(
-                color: AppColors.navy,
-                fontWeight: FontWeight.w900,
+        ]),
+        if (canPay) ...[
+          const SizedBox(height: 11),
+          Row(children: [
+            const Expanded(
+              child: Text(
+                'You can pay more than this minimum',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-            if (canPay)
-              TextButton(
+            const SizedBox(width: 8),
+            SizedBox(
+              height: 36,
+              child: FilledButton.icon(
                 onPressed: () => onPay!(item),
-                child: const Text('Choose amount'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF078C62),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                label: const Text(
+                  'Pay now',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                ),
               ),
-          ],
-        ),
+            ),
+          ]),
+        ] else if (item['reference'] != null) ...[
+          const SizedBox(height: 9),
+          Text(
+            'Payment number  ${item['reference']}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: AppColors.muted, fontSize: 10),
+          ),
+        ],
       ]),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label, required this.status});
+
+  final String label;
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final normalized = status.toLowerCase();
+    final color = ['paid', 'success', 'successful', 'approved', 'completed']
+            .contains(normalized)
+        ? const Color(0xFF0B9A51)
+        : ['rejected', 'failed', 'closed', 'cancelled'].contains(normalized)
+            ? const Color(0xFFE5484D)
+            : const Color(0xFFDA8B00);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 9,
+          height: 1,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }

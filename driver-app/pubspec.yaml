@@ -30,3 +30,4 @@ flutter:
   assets:
     - assets/images/logo.png
     - assets/images/splash.png
+    - assets/images/login-car.png

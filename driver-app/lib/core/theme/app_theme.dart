@@ -10,13 +10,13 @@ class AppTheme {
   static ThemeData light() {
     final base = ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.navy),
+      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal),
     );
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.pageBackground,
       colorScheme: base.colorScheme.copyWith(
-        primary: AppColors.navy,
+        primary: AppColors.teal,
         secondary: AppColors.teal,
         surface: Colors.white,
       ),
@@ -47,9 +47,9 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF5F6FB),
+        fillColor: Colors.white,
         labelStyle: const TextStyle(color: AppColors.muted),
-        hintStyle: const TextStyle(color: Color(0xFFADB4C3)),
+        hintStyle: const TextStyle(color: AppColors.muted),
         prefixIconColor: AppColors.navy,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -76,7 +76,7 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.navy,
+          backgroundColor: AppColors.teal,
           foregroundColor: Colors.white,
           minimumSize: const Size(0, 54),
           padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -102,10 +102,19 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.teal,
+          foregroundColor: AppColors.navy,
           textStyle: const TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        constraints: BoxConstraints(maxWidth: 640),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      ),
+      progressIndicatorTheme:
+          const ProgressIndicatorThemeData(color: AppColors.teal),
       dividerTheme: const DividerThemeData(
         color: AppColors.stroke,
         thickness: 1,

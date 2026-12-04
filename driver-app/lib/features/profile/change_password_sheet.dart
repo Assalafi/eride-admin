@@ -61,7 +61,11 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
       );
     } on ApiException catch (exception) {
       widget.messenger.showSnackBar(
-        SnackBar(content: Text(exception.message)),
+        SnackBar(
+          content: Text(exception.statusCode == 422
+              ? exception.message
+              : 'Could not change your password. Please try again.'),
+        ),
       );
       if (mounted) setState(() => _submitting = false);
     }
@@ -73,7 +77,9 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           22,
           2,
           22,
-          MediaQuery.viewInsetsOf(context).bottom + 24,
+          MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.viewPaddingOf(context).bottom +
+              24,
         ),
         child: SingleChildScrollView(
           child: Form(
@@ -87,7 +93,7 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
                   style: TextStyle(
                     color: AppColors.navy,
                     fontSize: 21,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 6),

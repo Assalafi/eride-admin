@@ -19,13 +19,13 @@ class CardSurface extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(color: AppColors.stroke),
           boxShadow: [
             BoxShadow(
-              color: AppColors.navy.withValues(alpha: .04),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              color: AppColors.navy.withValues(alpha: .025),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
             ),
           ],
         ),

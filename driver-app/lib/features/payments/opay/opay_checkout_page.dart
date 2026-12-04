@@ -36,6 +36,8 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
   double _progress = 0;
   bool _checking = false;
   bool _terminal = false;
+  int _pollAttempt = 0;
+  DateTime? _lastStatusCheckAt;
   String? _pageError;
 
   @override
@@ -55,7 +57,8 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
           onPageFinished: (_) => _checkStatus(),
           onWebResourceError: (error) {
             if (error.isForMainFrame == true && mounted) {
-              setState(() => _pageError = error.description);
+              setState(() => _pageError =
+                  'Check your internet connection, then try opening the payment again.');
             }
           },
           onNavigationRequest: (request) {
@@ -71,10 +74,7 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
         ..loadRequest(Uri.parse(widget.checkoutUrl));
     }
 
-    _statusTimer = Timer.periodic(
-      const Duration(seconds: 4),
-      (_) => _checkStatus(),
-    );
+    _scheduleStatusCheck();
   }
 
   @override
@@ -85,10 +85,19 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
 
   Future<void> _checkStatus({bool force = false}) async {
     if (_checking || _terminal) return;
+    final lastCheck = _lastStatusCheckAt;
+    if (!force &&
+        lastCheck != null &&
+        DateTime.now().difference(lastCheck) < const Duration(seconds: 8)) {
+      return;
+    }
+    if (force) _statusTimer?.cancel();
     _checking = true;
+    _lastStatusCheckAt = DateTime.now();
+    if (mounted) setState(() {});
     try {
       final response = await ApiClient.instance.get(
-        'driver/payments/opay/${widget.reference}',
+        'driver/payments/opay/${Uri.encodeComponent(widget.reference)}',
       );
       final data = response['data'];
       final status =
@@ -106,7 +115,21 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
       // The checkout remains open and the next poll retries automatically.
     } finally {
       _checking = false;
+      if (mounted && !_terminal) setState(() {});
+      _scheduleStatusCheck();
     }
+  }
+
+  void _scheduleStatusCheck() {
+    if (!mounted || _terminal) return;
+    _statusTimer?.cancel();
+    final delaySeconds = switch (_pollAttempt++) {
+      0 => 8,
+      1 => 15,
+      2 => 30,
+      _ => 60,
+    };
+    _statusTimer = Timer(Duration(seconds: delaySeconds), () => _checkStatus());
   }
 
   void _finish(bool paid, String message) {
@@ -140,15 +163,15 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Secure OPay checkout',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                'Pay with OPay',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
               ),
               Text(
                 widget.isDemo
-                    ? 'Demo sandbox - payment stays inside eRide'
+                    ? 'Test payment · stays inside eRide'
                     : 'Payment stays inside eRide',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: AppColors.navy,
                 ),
@@ -158,8 +181,14 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
           actions: [
             IconButton(
               tooltip: 'Check payment status',
-              onPressed: () => _checkStatus(force: true),
-              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _checking ? null : () => _checkStatus(force: true),
+              icon: _checking
+                  ? const SizedBox(
+                      width: 19,
+                      height: 19,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh_rounded),
             ),
           ],
           bottom: PreferredSize(
@@ -234,10 +263,10 @@ class _SecureBanner extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Encrypted payment session',
+                    'Secure payment',
                     style: TextStyle(
                       color: AppColors.navy,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -253,11 +282,11 @@ class _SecureBanner extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
-                        'DEMO SANDBOX',
+                        'TEST PAYMENT',
                         style: TextStyle(
                           color: Color(0xff8a5a00),
-                          fontSize: 8,
-                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
                           letterSpacing: .4,
                         ),
                       ),
@@ -270,7 +299,7 @@ class _SecureBanner extends StatelessWidget {
               '₦${amount.toStringAsFixed(2)}',
               style: const TextStyle(
                 color: AppColors.navy,
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ]),
@@ -302,7 +331,7 @@ class _CheckoutError extends StatelessWidget {
                 style: TextStyle(
                   color: AppColors.navy,
                   fontSize: 17,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 7),

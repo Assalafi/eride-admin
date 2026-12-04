@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/utils/parsers.dart';
 import '../../shared/widgets/app_page.dart';
 import '../../shared/widgets/card_surface.dart';
@@ -50,7 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return AppPage(
       title: 'Profile',
-      subtitle: 'Personal details and account security.',
+      subtitle: 'Your details and sign-in settings.',
       actions: [
         HeaderAction(
           icon: Icons.refresh_rounded,
@@ -67,7 +68,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
           if (snapshot.hasError) {
             return ErrorCard(
-              message: snapshot.error.toString(),
+              message: 'Please try again in a moment.',
               onRetry: _refresh,
             );
           }
@@ -77,9 +78,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ProfileHero(profile: profile, fallbackName: auth.displayName),
-              const SizedBox(height: 26),
-              const SectionHeading(title: 'Driver information'),
-              const SizedBox(height: 14),
+              const SizedBox(height: 20),
+              const SectionHeading(title: 'Your details'),
+              const SizedBox(height: 10),
               CardSurface(
                 child: Column(children: [
                   ProfileDetailRow(
@@ -90,14 +91,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(height: 1),
                   ProfileDetailRow(
                     icon: Icons.badge_outlined,
-                    label: 'Driver licence',
+                    label: 'Driving licence number',
                     value: profile['license_number']?.toString(),
                   ),
                   const Divider(height: 1),
                   ProfileDetailRow(
                     icon: Icons.event_available_outlined,
-                    label: 'Licence expiry',
-                    value: profile['license_expiry']?.toString(),
+                    label: 'Licence expiry date',
+                    value: displayDate(profile['license_expiry']),
                   ),
                   const Divider(height: 1),
                   ProfileDetailRow(
@@ -107,9 +108,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ]),
               ),
-              const SizedBox(height: 26),
-              const SectionHeading(title: 'Security'),
-              const SizedBox(height: 14),
+              const SizedBox(height: 20),
+              const SectionHeading(title: 'Sign-in security'),
+              const SizedBox(height: 10),
               CardSurface(
                 child: Column(children: [
                   ListTile(
@@ -118,19 +119,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icons.fingerprint_rounded,
                     ),
                     title: const Text(
-                      'Biometric app lock',
+                      'Fingerprint or face unlock',
                       style: TextStyle(
                         color: AppColors.navy,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     subtitle: Text(
                       kIsWeb
-                          ? 'Available in the Android app'
-                          : 'Require your fingerprint or device biometrics at launch',
+                          ? 'Use this feature in the Android app'
+                          : 'Unlock the app with your fingerprint or face',
                       style: const TextStyle(
                         color: AppColors.muted,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                     trailing: Switch(
@@ -143,7 +144,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text(
-                                      'Biometrics are unavailable or verification was cancelled.',
+                                      'Fingerprint or face unlock could not be turned on. Check your phone settings and try again.',
                                     ),
                                   ),
                                 );
@@ -159,14 +160,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Change password',
                       style: TextStyle(
                         color: AppColors.navy,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     subtitle: const Text(
-                      'Update your eRide login password',
+                      'Choose a new password for your account',
                       style: TextStyle(
                         color: AppColors.muted,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                     trailing: const Icon(
@@ -187,7 +188,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     side: const BorderSide(color: Color(0xFFFFD7D7)),
                   ),
                   icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Sign out of this device'),
+                  label: const Text('Sign out'),
                 ),
               ),
             ],
@@ -203,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-          'You will need your eRide credentials to sign in again.',
+          'You will need your email and password to sign in again.',
         ),
         actions: [
           TextButton(

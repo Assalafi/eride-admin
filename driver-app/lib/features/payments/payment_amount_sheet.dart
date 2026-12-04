@@ -68,7 +68,9 @@ class _PaymentAmountSheetState extends State<_PaymentAmountSheet> {
           22,
           4,
           22,
-          MediaQuery.viewInsetsOf(context).bottom + 24,
+          MediaQuery.viewInsetsOf(context).bottom +
+              MediaQuery.viewPaddingOf(context).bottom +
+              24,
         ),
         child: SingleChildScrollView(
           child: Form(
@@ -97,7 +99,7 @@ class _PaymentAmountSheetState extends State<_PaymentAmountSheet> {
                       style: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 20,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -132,7 +134,7 @@ class _PaymentAmountSheetState extends State<_PaymentAmountSheet> {
                         '${widget.maximum != null ? '  •  Maximum: ${money(widget.maximum!)}' : ''}',
                         style: const TextStyle(
                           color: Color(0xFF8B5A0E),
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

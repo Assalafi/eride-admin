@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Floating mobile navigation bar.
+/// Branded five-destination navigation with a soft wave at the screen edge.
 class BottomBar extends StatelessWidget {
   const BottomBar({
     super.key,
@@ -18,63 +19,78 @@ class BottomBar extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navy.withValues(alpha: .08),
-              blurRadius: 26,
-              offset: const Offset(0, -8),
-            ),
-          ],
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarContrastEnforced: false,
         ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-            child: Row(children: [
+        child: CustomPaint(
+          painter: const _NavigationWavePainter(),
+          child: NavigationBar(
+            selectedIndex: selected,
+            onDestinationSelected: onSelect,
+            height: 72,
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+            indicatorColor: const Color(0xFFDDF8E9),
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            labelTextStyle: const WidgetStatePropertyAll(TextStyle(
+              fontSize: 10,
+              height: 1,
+              fontWeight: FontWeight.w600,
+              color: AppColors.muted,
+            )),
+            destinations: [
               for (var i = 0; i < labels.length; i++)
-                Expanded(
-                  child: InkWell(
-                    onTap: () => onSelect(i),
-                    borderRadius: BorderRadius.circular(16),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color:
-                            selected == i ? AppColors.mint : Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            icons[i],
-                            size: 22,
-                            color: selected == i
-                                ? AppColors.navy
-                                : AppColors.muted,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            labels[i],
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              color: selected == i
-                                  ? AppColors.navy
-                                  : AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                NavigationDestination(
+                  icon: Icon(icons[i], color: AppColors.muted, size: 21),
+                  selectedIcon:
+                      Icon(icons[i], color: const Color(0xFF087B47), size: 21),
+                  label: labels[i],
                 ),
-            ]),
+            ],
           ),
         ),
       );
+}
+
+class _NavigationWavePainter extends CustomPainter {
+  const _NavigationWavePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFFDFEFE),
+    );
+    final mint = Path()
+      ..moveTo(0, size.height * .75)
+      ..cubicTo(size.width * .27, size.height * .91, size.width * .52,
+          size.height * .64, size.width, size.height * .72)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(mint, Paint()..color = const Color(0xFFDDF8EC));
+    final green = Path()
+      ..moveTo(0, size.height * .88)
+      ..cubicTo(size.width * .32, size.height * .70, size.width * .58,
+          size.height * 1.04, size.width, size.height * .81)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(green, Paint()..color = const Color(0xFF24BD81));
+    final deep = Path()
+      ..moveTo(0, size.height * .96)
+      ..cubicTo(size.width * .28, size.height * .78, size.width * .62,
+          size.height * 1.08, size.width, size.height * .91)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(deep, Paint()..color = const Color(0xFF005943));
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavigationWavePainter oldDelegate) => false;
 }

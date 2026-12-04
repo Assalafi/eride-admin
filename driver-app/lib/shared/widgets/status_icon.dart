@@ -4,9 +4,10 @@ import '../../core/theme/app_colors.dart';
 
 /// Circular status indicator: paid, pending or failed.
 class StatusIcon extends StatelessWidget {
-  const StatusIcon({super.key, required this.status});
+  const StatusIcon({super.key, required this.status, this.size = 38});
 
   final String status;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +29,8 @@ class StatusIcon extends StatelessWidget {
             : AppColors.warning;
 
     return Container(
-      width: 38,
-      height: 38,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
         shape: BoxShape.circle,
@@ -41,7 +42,7 @@ class StatusIcon extends StatelessWidget {
                 ? Icons.close_rounded
                 : Icons.schedule_rounded,
         color: color,
-        size: 18,
+        size: size * .5,
       ),
     );
   }
