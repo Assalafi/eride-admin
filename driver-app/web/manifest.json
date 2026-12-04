@@ -3,9 +3,9 @@
     "short_name": "eRide Driver",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#190A62",
-    "theme_color": "#190A62",
-    "description": "eRide Nigeria driver companion app.",
+    "background_color": "#F8FAFB",
+    "theme_color": "#078C62",
+    "description": "Check your eRide payments, payment updates, vehicle details and account progress in one place.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

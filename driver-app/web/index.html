@@ -18,18 +18,20 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="eRide Nigeria driver companion app.">
-  <meta name="keywords" content="eRide, driver app, Nigeria, remittance, payments">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F8FAFB">
+  <meta name="description" content="Check your eRide payments, payment updates, vehicle details and account progress in one place.">
+  <meta name="keywords" content="eRide, driver, Nigeria, daily payments, vehicle">
   <meta name="author" content="African Motor Works">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://admin.eride.ng">
+  <link rel="canonical" href="https://driver.eride.ng/">
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://admin.eride.ng">
+  <meta property="og:url" content="https://driver.eride.ng/">
   <meta property="og:title" content="eRide Driver">
-  <meta property="og:description" content="Manage your eRide driver remittances, payments and vehicle assignment.">
-  <meta property="og:image" content="logo.png">
+  <meta property="og:description" content="Check your eRide payments, payment updates, vehicle details and account progress in one place.">
+  <meta property="og:image" content="https://driver.eride.ng/logo.png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
   <meta property="og:image:alt" content="eRide Logo">
@@ -38,10 +40,10 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://admin.eride.ng">
+  <meta name="twitter:url" content="https://driver.eride.ng/">
   <meta name="twitter:title" content="eRide Driver">
-  <meta name="twitter:description" content="Manage your eRide driver remittances, payments and vehicle assignment.">
-  <meta name="twitter:image" content="logo.png">
+  <meta name="twitter:description" content="Check your eRide payments, payment updates, vehicle details and account progress in one place.">
+  <meta name="twitter:image" content="https://driver.eride.ng/logo.png">
   <meta name="twitter:image:alt" content="eRide Logo">
 
   <!-- iOS meta tags & icons -->
@@ -63,30 +65,49 @@
       left: 0;
       width: 100%;
       height: 100%;
-      background: #190A62;
+      background:
+        radial-gradient(ellipse at 84% 14%, rgba(36, 189, 129, 0.16), transparent 38%),
+        linear-gradient(180deg, #F8FAFB 0%, #F0FBF6 100%);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       z-index: 9999;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.35s ease;
     }
     #loading.hidden {
       opacity: 0;
       pointer-events: none;
     }
     .loading-logo {
-      width: 120px;
-      height: 120px;
+      width: 92px;
+      height: 92px;
+      padding: 14px;
+      object-fit: contain;
+      background: white;
+      border-radius: 26px;
+      box-shadow: 0 14px 34px rgba(21, 40, 59, 0.12);
       animation: pulse 1.5s ease-in-out infinite;
     }
     .loading-text {
-      margin-top: 24px;
+      margin-top: 20px;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 600;
-      color: white;
+      color: #10183A;
       animation: fadeIn 1s ease-in;
+    }
+    .loading-spinner {
+      width: 24px;
+      height: 24px;
+      margin-top: 22px;
+      border: 3px solid #DDF3E8;
+      border-top-color: #078C62;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -95,6 +116,10 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .loading-logo, .loading-text, .loading-spinner { animation: none; }
+      #loading { transition: none; }
     }
   </style>
 
@@ -115,6 +140,7 @@
   <div id="loading">
     <img src="logo.png" alt="eRide" class="loading-logo" onerror="this.style.display='none'">
     <div class="loading-text">eRide Driver</div>
+    <div class="loading-spinner" role="status" aria-label="Loading"></div>
   </div>
 
   <script src="flutter_bootstrap.js" async></script>
