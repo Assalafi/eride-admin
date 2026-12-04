@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Branded five-destination navigation with a soft wave at the screen edge.
+/// Branded navigation with a soft wave at the screen edge.
 class BottomBar extends StatelessWidget {
   const BottomBar({
     super.key,

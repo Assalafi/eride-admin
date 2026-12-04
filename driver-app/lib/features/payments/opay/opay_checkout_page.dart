@@ -201,20 +201,22 @@ class _OpayCheckoutPageState extends State<OpayCheckoutPage> {
                 : const SizedBox(height: 3),
           ),
         ),
-        body: Column(children: [
-          _SecureBanner(amount: widget.amount, isDemo: widget.isDemo),
-          const SizedBox(height: 14),
-          Expanded(
-            child: _pageError != null && !kIsWeb
-                ? _CheckoutError(
-                    message: _pageError!,
-                    onRetry: () => _controller?.reload(),
-                  )
-                : kIsWeb
-                    ? OpayWebView(url: widget.checkoutUrl)
-                    : WebViewWidget(controller: _controller!),
-          ),
-        ]),
+        body: SafeArea(
+            top: false,
+            child: Column(children: [
+              _SecureBanner(amount: widget.amount, isDemo: widget.isDemo),
+              const SizedBox(height: 14),
+              Expanded(
+                child: _pageError != null && !kIsWeb
+                    ? _CheckoutError(
+                        message: _pageError!,
+                        onRetry: () => _controller?.reload(),
+                      )
+                    : kIsWeb
+                        ? OpayWebView(url: widget.checkoutUrl)
+                        : WebViewWidget(controller: _controller!),
+              ),
+            ])),
       );
 }
 
@@ -315,7 +317,7 @@ class _CheckoutError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisSize: MainAxisSize.min,

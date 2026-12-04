@@ -29,54 +29,62 @@ class LoginBrandPanel extends StatelessWidget {
               color: Colors.white.withValues(alpha: .06),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 60),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Wordmark(width: 168, light: true),
-                const SizedBox(height: 70),
-                const Text(
-                  'Your payments.\nYour progress.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 44,
-                    height: 1.12,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.4,
-                  ),
+          Positioned.fill(
+              child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 64, vertical: 60),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Wordmark(width: 168, light: true),
+                    const SizedBox(height: 70),
+                    const Text(
+                      'Your payments.\nYour progress.',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 44,
+                        height: 1.12,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Text(
+                      'Check your payments, see your vehicle details, and follow your progress in one place.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .72),
+                        fontSize: 16,
+                        height: 1.6,
+                      ),
+                    ),
+                    const SizedBox(height: 44),
+                    const BenefitItem(
+                      icon: Icons.event_available_rounded,
+                      title: 'Never miss a due date',
+                      subtitle: 'See your daily payments and pay in seconds.',
+                    ),
+                    const SizedBox(height: 16),
+                    const BenefitItem(
+                      icon: Icons.directions_car_outlined,
+                      title: 'Know your vehicle',
+                      subtitle: 'Vehicle details always within reach.',
+                    ),
+                    const SizedBox(height: 16),
+                    const BenefitItem(
+                      icon: Icons.shield_moon_outlined,
+                      title: 'Protected by design',
+                      subtitle: 'Secure sign-in keeps your account safe.',
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 22),
-                Text(
-                  'Check your payments, see your vehicle details, and follow your progress in one place.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: .72),
-                    fontSize: 16,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 44),
-                const BenefitItem(
-                  icon: Icons.event_available_rounded,
-                  title: 'Never miss a due date',
-                  subtitle: 'See your daily payments and pay in seconds.',
-                ),
-                const SizedBox(height: 16),
-                const BenefitItem(
-                  icon: Icons.directions_car_outlined,
-                  title: 'Know your vehicle',
-                  subtitle: 'Vehicle details always within reach.',
-                ),
-                const SizedBox(height: 16),
-                const BenefitItem(
-                  icon: Icons.shield_moon_outlined,
-                  title: 'Protected by design',
-                  subtitle: 'Secure sign-in keeps your account safe.',
-                ),
-              ],
-            ),
-          ),
+              ),
+            )),
+          )),
         ]),
       );
 }

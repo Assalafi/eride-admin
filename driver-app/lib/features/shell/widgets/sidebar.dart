@@ -30,94 +30,100 @@ class Sidebar extends StatelessWidget {
         color: Colors.white,
         border: Border(right: BorderSide(color: AppColors.stroke)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(24, 32, 24, 34),
-          child: Wordmark(width: 150),
-        ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(30, 0, 30, 14),
-          child: Text(
-            'MENU',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.8,
+      child: CustomScrollView(slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 32, 24, 34),
+              child: Wordmark(width: 150),
             ),
-          ),
-        ),
-        for (var i = 0; i < labels.length; i++)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            child: _SideNavItem(
-              icon: icons[i],
-              label: labels[i],
-              selected: selected == i,
-              onTap: () => onSelect(i),
-            ),
-          ),
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.pageBackground,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.stroke),
-            ),
-            child: Row(children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.mint,
-                child: Text(
-                  initialsOf(auth.displayName),
-                  style: const TextStyle(
-                    color: AppColors.navy,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                  ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(30, 0, 30, 14),
+              child: Text(
+                'MENU',
+                style: TextStyle(
+                  color: AppColors.muted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.8,
                 ),
               ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      auth.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            ),
+            for (var i = 0; i < labels.length; i++)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+                child: _SideNavItem(
+                  icon: icons[i],
+                  label: labels[i],
+                  selected: selected == i,
+                  onTap: () => onSelect(i),
+                ),
+              ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.pageBackground,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.stroke),
+                ),
+                child: Row(children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.mint,
+                    child: Text(
+                      initialsOf(auth.displayName),
                       style: const TextStyle(
                         color: AppColors.navy,
                         fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    const Text(
-                      'Driver account',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 10,
-                      ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          auth.displayName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.navy,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Driver account',
+                          style: TextStyle(
+                            color: AppColors.muted,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  IconButton(
+                    tooltip: 'Sign out',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => context.read<AuthState>().logout(),
+                    icon: const Icon(
+                      Icons.logout_rounded,
+                      color: AppColors.muted,
+                      size: 18,
+                    ),
+                  ),
+                ]),
               ),
-              IconButton(
-                tooltip: 'Sign out',
-                visualDensity: VisualDensity.compact,
-                onPressed: () => context.read<AuthState>().logout(),
-                icon: const Icon(
-                  Icons.logout_rounded,
-                  color: AppColors.muted,
-                  size: 18,
-                ),
-              ),
-            ]),
-          ),
+            ),
+          ]),
         ),
       ]),
     );

@@ -286,7 +286,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 wide ? 32 : 17,
                 wide ? 26 : 14,
                 wide ? 32 : 17,
-                wide ? 48 : 108,
+                wide ? 48 : 24,
               ),
               child: Center(
                 child: ConstrainedBox(

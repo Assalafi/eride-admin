@@ -54,7 +54,8 @@ class AppShell extends StatelessWidget {
 
     if (wide) {
       return Scaffold(
-        body: Row(children: [
+        body: SafeArea(
+            child: Row(children: [
           SizedBox(
             width: 288,
             child: Sidebar(
@@ -65,12 +66,14 @@ class AppShell extends StatelessWidget {
             ),
           ),
           Expanded(child: body),
-        ]),
+        ])),
       );
     }
 
     return Scaffold(
-      extendBody: true,
+      // Reserve the navigation bar's measured height (including system insets).
+      // Every tab can then scroll its last action fully above the bar.
+      extendBody: false,
       body: Column(children: [
         if (controller.index != ShellController.homeIndex)
           _MobileTopBar(
