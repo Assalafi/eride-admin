@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 
 class LoginScene extends StatelessWidget {
-  const LoginScene({super.key});
+  const LoginScene({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
         painter: _LoginScenePainter(),
-        child: Stack(clipBehavior: Clip.none, children: const [
+        child: Stack(clipBehavior: Clip.none, children: [
           Positioned(
-            top: 78,
-            right: -12,
-            width: 170,
-            height: 90,
-            child: Image(
+            top: 55,
+            right: 0,
+            width: compact ? 155 : 170,
+            height: 85,
+            child: const Image(
               image: AssetImage('assets/images/login-car.png'),
               fit: BoxFit.contain,
               alignment: Alignment.centerRight,

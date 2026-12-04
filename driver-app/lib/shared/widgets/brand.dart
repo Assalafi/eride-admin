@@ -65,7 +65,7 @@ class Wordmark extends StatelessWidget {
                 Text(
                   'DRIVER',
                   style: TextStyle(
-                    color: light ? AppColors.teal : AppColors.muted,
+                    color: light ? Colors.white70 : AppColors.muted,
                     fontSize: 8,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 2.4,

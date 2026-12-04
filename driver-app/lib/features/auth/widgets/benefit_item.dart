@@ -25,7 +25,7 @@ class BenefitItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white.withValues(alpha: .10)),
           ),
-          child: Icon(icon, color: AppColors.teal, size: 21),
+          child: Icon(icon, color: Colors.white, size: 21),
         ),
         const SizedBox(width: 14),
         Expanded(

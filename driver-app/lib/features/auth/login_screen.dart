@@ -81,7 +81,10 @@ class _LoginScreenState extends State<LoginScreen> {
         body: LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth < 920) {
-              return _buildMobile(_card(showBrand: false, showHeading: false));
+              return _buildMobile(
+                _card(showBrand: false, showHeading: false),
+                constraints.maxWidth,
+              );
             }
             return _buildWide(_card(showBrand: false));
           },
@@ -105,105 +108,110 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
 
-  Widget _buildMobile(Widget card) => Stack(
+  Widget _buildMobile(Widget card, double viewportWidth) => Stack(
         fit: StackFit.expand,
         children: [
           const Positioned.fill(child: LoginFooter()),
           SafeArea(
-              child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: const EdgeInsets.fromLTRB(20, 28, 20, 92),
-                        child: Center(
-                            child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 520),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                    height: 250,
-                                    child: Stack(
-                                        clipBehavior: Clip.none,
-                                        children: [
-                                          const Positioned(
-                                              right: -26,
-                                              top: 0,
-                                              width: 240,
-                                              height: 250,
-                                              child: LoginScene()),
-                                          const Positioned(
-                                              top: 10,
-                                              left: 0,
-                                              child: _LoginWordmark()),
-                                          Positioned(
-                                              left: 0,
-                                              top: 110,
-                                              child: SizedBox(
-                                                  width: 300,
-                                                  child: RichText(
-                                                      text: const TextSpan(
-                                                    style: TextStyle(
-                                                        color:
-                                                            AppColors.navyDark,
-                                                        fontSize: 34,
-                                                        height: 1.06,
-                                                        letterSpacing: -1.2,
-                                                        fontWeight:
-                                                            FontWeight.w800),
-                                                    children: [
-                                                      TextSpan(
-                                                          text:
-                                                              'Welcome back,\n'),
-                                                      TextSpan(
-                                                          text: 'Driver',
-                                                          style: TextStyle(
-                                                              color: Color(
-                                                                  0xFF078C62)))
-                                                    ],
-                                                  )))),
-                                          Positioned(
-                                              left: 0,
-                                              top: 190,
-                                              child: SizedBox(
-                                                  width:
-                                                      constraints.maxWidth - 12,
-                                                  child: const Text(
-                                                      'Your payments and vehicle details, all in one place.',
-                                                      style: TextStyle(
-                                                          color:
-                                                              AppColors.muted,
-                                                          fontSize: 15,
-                                                          height: 1.45)))),
-                                        ])),
-                                card,
-                                const SizedBox(height: 24),
-                                Center(
-                                    child: Wrap(
-                                        alignment: WrapAlignment.center,
-                                        crossAxisAlignment:
-                                            WrapCrossAlignment.center,
-                                        spacing: 7,
-                                        children: [
-                                      const Icon(Icons.headset_mic_outlined,
-                                          color: AppColors.muted, size: 19),
-                                      const Text('Need help signing in?',
+              child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 92),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 280,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned(
+                            right: 0,
+                            top: 0,
+                            width: viewportWidth < 420 ? 210 : 240,
+                            height: 250,
+                            child: LoginScene(compact: viewportWidth < 420),
+                          ),
+                          const Positioned(
+                              top: 10, left: 0, child: _LoginWordmark()),
+                          Positioned(
+                              left: 0,
+                              top: 145,
+                              child: SizedBox(
+                                  width: (viewportWidth - 40)
+                                      .clamp(0.0, 300.0)
+                                      .toDouble(),
+                                  child: RichText(
+                                      text: const TextSpan(
+                                    style: TextStyle(
+                                        color: AppColors.navyDark,
+                                        fontSize: 32,
+                                        height: 1.06,
+                                        letterSpacing: -1.2,
+                                        fontWeight: FontWeight.w800),
+                                    children: [
+                                      TextSpan(text: 'Welcome back,\n'),
+                                      TextSpan(
+                                          text: 'Driver',
                                           style: TextStyle(
-                                              color: AppColors.muted,
-                                              fontSize: 13)),
-                                      InkWell(
-                                          onTap: _forgotPassword,
-                                          child: const Text(
-                                              'Contact your eRide administrator.',
-                                              style: TextStyle(
-                                                  color: Color(0xFF00694D),
-                                                  fontSize: 13,
-                                                  fontWeight:
-                                                      FontWeight.w700))),
-                                    ])),
-                              ]),
-                        )),
-                      ))),
+                                              color: Color(0xFF078C62)))
+                                    ],
+                                  )))),
+                          Positioned(
+                            left: 0,
+                            top: 225,
+                            child: SizedBox(
+                              width: (viewportWidth - 40)
+                                  .clamp(0.0, 520.0)
+                                  .toDouble(),
+                              child: const Text(
+                                'Your payments and vehicle details, all in one place.',
+                                style: TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 15,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    card,
+                    const SizedBox(height: 24),
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 7,
+                        runSpacing: 6,
+                        children: [
+                          const Icon(Icons.headset_mic_outlined,
+                              color: AppColors.muted, size: 19),
+                          const Text('Need help signing in?',
+                              style: TextStyle(
+                                  color: AppColors.muted, fontSize: 13)),
+                          InkWell(
+                            onTap: _forgotPassword,
+                            child: const Text(
+                              'Contact your eRide administrator.',
+                              style: TextStyle(
+                                color: Color(0xFF00694D),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )),
         ],
       );
 
@@ -249,15 +257,17 @@ class _LoginWordmark extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            'assets/images/logo.png',
-            width: 66,
-            height: 66,
-            fit: BoxFit.contain,
-            // Tint only the image; preserve transparent pixels so the logo
-            // cannot cover the scene or footer when its image finishes loading.
-            color: const Color(0xFFF8FAFB),
-            colorBlendMode: BlendMode.modulate,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(18),
+            child: Container(
+              width: 66,
+              height: 66,
+              color: Colors.white,
+              child: Image.asset(
+                'assets/images/logo.png',
+                fit: BoxFit.contain,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           const Column(

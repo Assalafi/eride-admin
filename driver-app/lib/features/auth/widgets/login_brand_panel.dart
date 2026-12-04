@@ -38,7 +38,7 @@ class LoginBrandPanel extends StatelessWidget {
                 const Wordmark(width: 168, light: true),
                 const SizedBox(height: 70),
                 const Text(
-                  'Drive. Deliver.\nGet paid.',
+                  'Your payments.\nYour progress.',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 44,
@@ -49,7 +49,7 @@ class LoginBrandPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  'Everything you need for a smoother driving day, in one focused workspace.',
+                  'Check your payments, see your vehicle details, and follow your progress in one place.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: .72),
                     fontSize: 16,
